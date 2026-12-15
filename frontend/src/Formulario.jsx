@@ -1,17 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
+import FichaCarrera from './FichaCarrera.jsx';
+import { fichaDe } from './carreras.js';
 import estudiante from './img/estudiante.svg';
 import logo from './img/logo.png';
-
-const icono = (nombre) => {
-  const n = nombre.toLowerCase();
-  if (n.includes('comput')) return '💻';
-  if (n.includes('administ')) return '📊';
-  if (n.includes('enfer')) return '🩺';
-  if (n.includes('contab')) return '🧮';
-  if (n.includes('mec')) return '🔧';
-  return '📘';
-};
 
 const VACIO = { dni: '', programaId: '', colegio: '', celular: '' };
 const soloDigitos = (v, max) => v.replace(/\D/g, '').slice(0, max);
@@ -25,6 +17,24 @@ export default function Formulario() {
   const [aviso, setAviso] = useState('');
   const [exito, setExito] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [vista, setVista] = useState(null);
+  const fichaRef = useRef(null);
+
+  // Al elegir una carrera, la pagina baja hasta su ficha
+  useEffect(() => {
+    if (vista) fichaRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [vista]);
+
+  const verCarrera = (p) => {
+    if (vista?.id === p.id) fichaRef.current?.scrollIntoView({ behavior: 'smooth' });
+    else setVista(p);
+  };
+
+  const postular = () => {
+    setExito(null);
+    setForm((f) => ({ ...f, programaId: vista.id }));
+    scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     api('/public/programas').then(setProgramas).catch((e) => setAviso(e.message));
@@ -83,13 +93,20 @@ export default function Formulario() {
       <img src={estudiante} alt="" className="flota" />
       <h2>Tu futuro empieza aquí</h2>
       <p>Inscríbete en el Centro de Nivelación Académica y prepárate para tu carrera.</p>
+      <p className="pista">Toca una carrera para conocerla</p>
       <ul className="carreras">
         {programas.map((p, i) => (
-          <li key={p.id} style={{ animationDelay: `${0.3 + i * 0.1}s` }}>{icono(p.nombre)} {p.nombre}</li>
+          <li key={p.id} style={{ animationDelay: `${0.3 + i * 0.1}s` }}>
+            <button type="button" className={vista?.id === p.id ? 'activa' : ''} onClick={() => verCarrera(p)}>
+              <span>{fichaDe(p.nombre).icono} {p.nombre}</span><span aria-hidden="true">↓</span>
+            </button>
+          </li>
         ))}
       </ul>
     </aside>
   );
+
+  const ficha = vista && <FichaCarrera ref={fichaRef} programa={vista} postular={postular} />;
 
   const progreso = (
     <ol className="pasos">
@@ -101,6 +118,7 @@ export default function Formulario() {
 
   if (exito) {
     return (
+      <>
       <div className="inscripcion">
       {portada}
       <section className="tarjeta exito" role="status">
@@ -115,10 +133,13 @@ export default function Formulario() {
         <button onClick={() => setExito(null)}>Registrar otro postulante</button>
       </section>
       </div>
+      {ficha}
+      </>
     );
   }
 
   return (
+    <>
     <div className="inscripcion">
     {portada}
     <form className="tarjeta" onSubmit={enviar}>
@@ -127,7 +148,7 @@ export default function Formulario() {
       {convocatoria && <p className="sub">Convocatoria {convocatoria.nombre}</p>}
 
       <label>
-        🪪 DNI
+        🆔 DNI
         <input inputMode="numeric" value={form.dni} required pattern="\d{8}" placeholder="8 dígitos"
           onChange={(e) => cambiar('dni', soloDigitos(e.target.value, 8))} />
       </label>
@@ -167,5 +188,7 @@ export default function Formulario() {
       </button>
     </form>
     </div>
+    {ficha}
+    </>
   );
 }

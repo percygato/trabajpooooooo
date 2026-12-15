@@ -92,3 +92,24 @@ header div { margin-right: auto; }
 .portada img.flota { max-width: 230px; }
 @keyframes aparecer { from { opacity: 0; transform: scale(.4) rotate(-90deg); } }
 @media (max-width: 760px) { .portada img.insignia { width: 110px; height: 110px; } .portada img.flota { display: none; } header .logo { width: 44px; height: 44px; } }
+
+/* ---------- Carreras y fichas ---------- */
+.pista { font-size: .85rem; opacity: .85; margin-bottom: 0; }
+.carreras li { padding: 0; background: none; }
+.carreras li:hover { background: none; }
+.carreras button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; background: #ffffff1c; border-radius: 10px; padding: 11px 12px; transition: background .2s; }
+.carreras button:hover { background: #ffffff38; }
+.carreras button.activa { background: #fff; color: var(--azul); font-weight: 700; }
+.ficha { margin: 28px 0; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 18px 40px #12355b22; scroll-margin-top: 14px; animation: subir .6s ease both; }
+.ficha .ficha-titulo { background: none; color: inherit; border: 0; padding: 0; justify-content: flex-start; align-items: center; gap: 16px; }
+.ficha-titulo > span { font-size: 3rem; animation: flotar 3s ease-in-out infinite; }
+.ficha-titulo h2 { font-size: 1.5rem; margin: 0; }
+.ficha-titulo p { margin: 4px 0 0; }
+.ficha-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; margin-top: 18px; }
+.ficha article { background: #f4f8fb; border-radius: 12px; padding: 16px; border-top: 4px solid var(--acento); min-width: 0; transition: transform .2s; }
+.ficha article:hover { transform: translateY(-4px); }
+.ficha h3 { margin: 0 0 8px; font-size: 1rem; color: var(--azul); }
+.ficha li { margin-bottom: 6px; }
+.ficha pre { background: #12355b; color: #e8f4ff; padding: 12px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; }
+.ficha > button { width: 100%; background: linear-gradient(90deg, #0f7b6c, #12355b); font-weight: 700; border-radius: 12px; }
+@media (max-width: 760px) { .carreras { display: block; } }
